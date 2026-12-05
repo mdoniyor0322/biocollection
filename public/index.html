@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Коллекция тест-штаммов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Лабораторная палитра: петрольно-бирюзовый primary, холодные нейтрали, семантика S/I/R */
+  /* Layout: левый навигатор + шапка + рабочая область */
+  --bg:#eef1f2; --surface:#ffffff; --surface-2:#f7f9f9;
+  --ink:#14242b; --muted:#5a6a71; --faint:#8a979d;
+  --line:#dde4e6; --line-2:#eaeff0;
+  --primary:#0e7c71; --primary-ink:#0a5a52; --primary-weak:#d8efea;
+  --ok:#1f8a4c; --ok-weak:#dcf2e4;
+  --warn:#b4700a; --warn-weak:#fbeccf;
+  --crit:#c0392b; --crit-weak:#f8dcd7;
+  --info:#2a6fb0; --info-weak:#dcebf7;
+  --accent:#8a5cf6;
+  --shadow:0 1px 2px rgba(20,36,43,.05),0 2px 8px rgba(20,36,43,.05);
+  --shadow-lg:0 8px 30px rgba(20,36,43,.14);
+  --r:10px; --r-sm:7px;
+  --disp:"IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1618; --surface:#152125; --surface-2:#1a282d;
+    --ink:#e7eeef; --muted:#9fb0b4; --faint:#73858a;
+    --line:#26373c; --line-2:#1f2e33;
+    --primary:#2bb3a3; --primary-ink:#54c9ba; --primary-weak:#17403b;
+    --ok:#46c276; --ok-weak:#163327;
+    --warn:#e0a53b; --warn-weak:#3a2d12;
+    --crit:#e8705f; --crit-weak:#3a1f1b;
+    --info:#5fa0d8; --info-weak:#16303f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 2px 10px rgba(0,0,0,.3);
+    --shadow-lg:0 10px 34px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1618; --surface:#152125; --surface-2:#1a282d;
+  --ink:#e7eeef; --muted:#9fb0b4; --faint:#73858a;
+  --line:#26373c; --line-2:#1f2e33;
+  --primary:#2bb3a3; --primary-ink:#54c9ba; --primary-weak:#17403b;
+  --ok:#46c276; --ok-weak:#163327;
+  --warn:#e0a53b; --warn-weak:#3a2d12;
+  --crit:#e8705f; --crit-weak:#3a1f1b;
+  --info:#5fa0d8; --info-weak:#16303f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 2px 10px rgba(0,0,0,.3);
+  --shadow-lg:0 10px 34px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--body);background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:232px 1fr;grid-template-rows:100%;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3{text-wrap:balance;line-height:1.2}
+.mono{font-family:var(--mono)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- Sidebar ---------- */
+.side{
+  background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.brand{display:flex;gap:11px;align-items:center;padding:18px 18px 16px;border-bottom:1px solid var(--line-2)}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--primary);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.brand .mark svg{width:20px;height:20px}
+.brand b{font-size:14.5px;font-weight:600;letter-spacing:-.1px;display:block}
+.brand small{color:var(--faint);font-size:11px;letter-spacing:.3px;text-transform:uppercase}
+.nav{padding:10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nav .lbl{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--faint);padding:14px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);color:var(--muted);font-weight:500;font-size:13.5px;position:relative}
+.nav a svg{width:17px;height:17px;flex:none;opacity:.85}
+.nav a .count{margin-left:auto;font-size:11px;background:var(--line);color:var(--muted);padding:1px 7px;border-radius:20px;font-weight:600}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a.active{background:var(--primary-weak);color:var(--primary-ink);font-weight:600}
+.nav a.active svg{opacity:1;color:var(--primary)}
+.nav a.active .count{background:var(--primary);color:#fff}
+.side .foot{padding:12px 16px;border-top:1px solid var(--line-2);display:flex;align-items:center;gap:10px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.side .foot .who{font-size:12px}
+.side .foot .who b{font-weight:600;font-size:12.5px}
+.side .foot .who span{color:var(--faint);display:block;font-size:11px}
+
+/* ---------- Main ---------- */
+.main{overflow-y:auto;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:12px 26px;
+}
+.topbar h1{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.topbar .sub{color:var(--faint);font-size:12px;margin-top:1px}
+.topbar .spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 11px;width:260px;color:var(--faint)}
+.search svg{width:15px;height:15px;flex:none}
+.search input{border:none;background:none;outline:none;color:var(--ink);font-family:inherit;font-size:13px;width:100%}
+.iconbtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+.iconbtn:hover{color:var(--ink);border-color:var(--faint)}
+.iconbtn svg{width:16px;height:16px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--primary);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;font-size:13px;box-shadow:var(--shadow)}
+.btn:hover{background:var(--primary-ink)}
+.btn svg{width:15px;height:15px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--faint)}
+
+.view{padding:22px 26px 40px;display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view,.view.active{animation:none}}
+
+/* ---------- Cards / tiles ---------- */
+.grid{display:grid;gap:16px}
+.tiles{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.tile{padding:16px 17px;position:relative;overflow:hidden}
+.tile .k{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+.tile .k svg{width:15px;height:15px}
+.tile .v{font-size:30px;font-weight:600;letter-spacing:-.5px;margin-top:10px;line-height:1}
+.tile .d{font-size:11.5px;color:var(--faint);margin-top:7px}
+.tile .d b{font-weight:600}
+.tile .stripe{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary)}
+.tile.ok .stripe{background:var(--ok)} .tile.warn .stripe{background:var(--warn)} .tile.crit .stripe{background:var(--crit)}
+.tile .v.warn{color:var(--warn)} .tile .v.crit{color:var(--crit)}
+
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.card-h h2{font-size:14px;font-weight:600}
+.card-h .spacer{flex:1}
+.card-h .link{font-size:12px;color:var(--primary);font-weight:600}
+.card-h .link:hover{text-decoration:underline}
+
+/* ---------- Table ---------- */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clk{cursor:pointer}
+tbody tr.clk:hover{background:var(--surface-2)}
+.sp{font-style:italic}
+
+/* ---------- Pills & chips ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:30px;line-height:1.3}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-weak);color:var(--ok)}
+.pill.warn{background:var(--warn-weak);color:var(--warn)}
+.pill.crit{background:var(--crit-weak);color:var(--crit)}
+.pill.info{background:var(--info-weak);color:var(--info)}
+.pill.neutral{background:var(--line);color:var(--muted)}
+.pill.prim{background:var(--primary-weak);color:var(--primary-ink)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.tag.cli{background:var(--info-weak);color:var(--info);border-color:transparent}
+.tag.pro{background:var(--ok-weak);color:var(--ok);border-color:transparent}
+.tag.ref{background:var(--line);color:var(--muted);border-color:transparent}
+.sir{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font-weight:700;font-size:11.5px;font-family:var(--mono)}
+.sir.S{background:var(--ok-weak);color:var(--ok)} .sir.I{background:var(--warn-weak);color:var(--warn)} .sir.R{background:var(--crit-weak);color:var(--crit)}
+
+/* ---------- Filters ---------- */
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{padding:7px 13px;font-size:12.5px;font-weight:500;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--primary-weak);color:var(--primary-ink);font-weight:600}
+.selbox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;color:var(--ink);font-family:inherit}
+
+/* ---------- Passport ---------- */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+.back svg{width:15px;height:15px}
+.pp-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.pp-head .idblock{flex:1;min-width:260px}
+.pp-head .acc{font-family:var(--mono);font-size:13px;color:var(--primary-ink);font-weight:600;background:var(--primary-weak);padding:3px 9px;border-radius:6px;display:inline-block;margin-bottom:9px}
+.pp-head h1{font-size:23px;font-weight:600;letter-spacing:-.3px}
+.pp-head h1 .sp{font-weight:600}
+.pp-head .meta{color:var(--muted);font-size:13px;margin-top:7px;display:flex;gap:14px;flex-wrap:wrap}
+.pp-head .meta span{display:inline-flex;align-items:center;gap:6px}
+.pp-head .meta svg{width:14px;height:14px;opacity:.7}
+.pp-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+.sec{padding:15px 16px}
+.sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.sec h3 svg{width:14px;height:14px;color:var(--primary)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.abx{display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-size:12.5px;align-items:center}
+.abx .nm{color:var(--ink)}
+.phg{display:flex;flex-direction:column;gap:8px}
+.phg .row{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.phg .bar{flex:1;height:7px;border-radius:5px;background:var(--line-2);overflow:hidden}
+.phg .bar i{display:block;height:100%;border-radius:5px;background:var(--primary)}
+
+/* ---------- Chart ---------- */
+.chart{padding:4px 6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:4px 12px 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+.note{font-size:12px;color:var(--faint);display:flex;gap:8px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line-2)}
+.note svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--info)}
+.empty{padding:40px;text-align:center;color:var(--faint);font-size:13px}
+
+.banner{display:flex;gap:11px;align-items:center;background:var(--warn-weak);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn);border-radius:var(--r);padding:12px 15px;font-size:13px;margin-bottom:16px;font-weight:500}
+.banner svg{width:18px;height:18px;flex:none}
+.banner b{font-weight:700}
+
+@media(max-width:980px){.tiles{grid-template-columns:repeat(2,1fr)}.pp-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  body{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:232px;transform:translateX(-100%);transition:transform .2s;z-index:60;box-shadow:var(--shadow-lg)}
+  .side.open{transform:none}
+  .menu-btn{display:grid!important}
+  .search{display:none}
+}
+.menu-btn{display:none}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:55}
+.scrim.on{display:block}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3h6M10 3v5.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6A2.5 2.5 0 0 0 18.5 17L14 8.5V3"/>
+        <path d="M7.3 14h9.4"/>
+      </svg>
+    </div>
+    <div>
+      <b>БиоКоллекция</b>
+      <small>Тест-режим</small>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <a data-view="dash" class="active">${ic('grid')}<span>Обзор</span></a>
+    <div class="lbl">Коллекция</div>
+    <a data-view="registry">${ic('flask')}<span>Реестр штаммов</span><span class="count">11</span></a>
+    <a data-view="storage">${ic('snow')}<span>Хранение и сроки</span><span class="count">3</span></a>
+    <a data-view="stability">${ic('pulse')}<span>Мониторинг стабильности</span></a>
+    <a data-view="usage">${ic('clip')}<span>Журнал использования</span></a>
+    <div class="lbl">Система</div>
+    <a data-view="none" style="pointer-events:none;opacity:.5">${ic('cog')}<span>Настройки</span></a>
+  </nav>
+  <div class="foot">
+    <div class="avatar">НР</div>
+    <div class="who"><b>Н. Рахимова</b><span>Ассистент кафедры</span></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="main">
+  <header class="topbar">
+    <button class="iconbtn menu-btn" id="menuBtn">${ic('menu')}</button>
+    <div>
+      <h1 id="ttl">Обзор</h1>
+      <div class="sub" id="sub">Состояние коллекции на 05.12.2026</div>
+    </div>
+    <div class="spacer"></div>
+    <label class="search">${ic('search')}<input placeholder="Поиск по штаммам, виду, №…"></label>
+    <button class="iconbtn" id="theme" title="Тема">${ic('moon')}</button>
+    <button class="btn" id="addBtn">${ic('plus')}<span>Штамм</span></button>
+  </header>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="view active" id="dash">
+    <div class="banner">${ic('alert')}<span><b>3 штамма</b> требуют внимания: истекает срок пересева для КИ-0007 и ПБ-0005, по КИ-0023 падает жизнеспособность.</span></div>
+    <div class="grid tiles" id="tiles"></div>
+
+    <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h2>Ближайшие сроки хранения</h2><div class="spacer"></div><a class="link" data-jump="storage">Все сроки →</a></div>
+        <div class="tbl-wrap"><table id="dueTbl"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Состав коллекции</h2></div>
+        <div style="padding:16px" id="composition"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1.4fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h2>Жизнеспособность · КИ-0023 (MRSA)</h2></div>
+        <div class="chart" id="miniChart"></div>
+        <div class="note">${ic('info')}<span>Падение КОЕ после 6 мес. при −20 °C. Рекомендован перевод в криобанк −80 °C.</span></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Недавняя активность</h2><div class="spacer"></div><a class="link" data-jump="usage">Журнал →</a></div>
+        <div class="tbl-wrap"><table id="actTbl"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REGISTRY ===== -->
+  <section class="view" id="registry">
+    <div class="filters">
+      <div class="seg" id="typeSeg">
+        <button class="on" data-t="all">Все</button>
+        <button data-t="Клинический">Клинические</button>
+        <button data-t="Пробиотический">Пробиотики</button>
+        <button data-t="Референтный">Референтные</button>
+      </div>
+      <select class="selbox" id="statusSel">
+        <option value="all">Любой статус</option>
+        <option>Активен</option><option>На хранении</option><option>Выдан</option>
+      </select>
+      <div class="spacer" style="flex:1"></div>
+      <span style="color:var(--faint);font-size:12.5px" id="regCount"></span>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap"><table id="regTbl"></table></div>
+    </div>
+  </section>
+
+  <!-- ===== PASSPORT ===== -->
+  <section class="view" id="passport">
+    <a class="back" data-jump="registry">${ic('back')}<span>К реестру</span></a>
+    <div id="ppBody"></div>
+  </section>
+
+  <!-- ===== STORAGE ===== -->
+  <section class="view" id="storage">
+    <div class="grid tiles" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px" id="storTiles"></div>
+    <div class="card">
+      <div class="card-h"><h2>Единицы хранения</h2><div class="spacer"></div><span style="font-size:12px;color:var(--faint)">Крио −80 °C · Лиофил. · −20 °C</span></div>
+      <div class="tbl-wrap"><table id="storTbl"></table></div>
+      <div class="note">${ic('info')}<span>Срок пересева рассчитывается от даты закладки по видоспецифичным интервалам. Жёлтый — осталось ≤ 30 дней, красный — просрочен.</span></div>
+    </div>
+  </section>
+
+  <!-- ===== STABILITY ===== -->
+  <section class="view" id="stability">
+    <div class="filters">
+      <span style="color:var(--muted);font-weight:500">Штамм:</span>
+      <select class="selbox" id="stabSel"></select>
+    </div>
+    <div class="grid" style="grid-template-columns:1.5fr 1fr">
+      <div class="card">
+        <div class="card-h"><h2>Динамика жизнеспособности (log₁₀ КОЕ/мл)</h2></div>
+        <div class="chart" id="bigChart"></div>
+        <div class="legend">
+          <span><i style="background:var(--primary)"></i>Жизнеспособность</span>
+          <span><i style="background:var(--warn)"></i>Порог браковки</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Контроль свойств</h2></div>
+        <div class="tbl-wrap"><table id="propTbl"></table></div>
+        <div class="note">${ic('info')}<span>После каждого пересева проверяется чистота, окраска по Граму, ключевые биохимические и целевые признаки.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== USAGE ===== -->
+  <section class="view" id="usage">
+    <div class="card">
+      <div class="card-h"><h2>Журнал выдачи и возврата</h2><div class="spacer"></div><span style="font-size:12px;color:var(--faint)">Прослеживаемость использования штаммов</span></div>
+      <div class="tbl-wrap"><table id="useTbl"></table></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== icons ===== */
+function ic(n){
+  const p={
+    grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>',
+    flask:'<path d="M9 3h6M10 3v5.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6A2.5 2.5 0 0 0 18.5 17L14 8.5V3M7.3 14h9.4"/>',
+    snow:'<path d="M12 2v20M4.2 7l15.6 10M19.8 7L4.2 17M12 5l3 2M12 5l-3 2M12 19l3-2M12 19l-3-2M5 10v3M19 10v3"/>',
+    pulse:'<path d="M3 12h4l3 8 4-16 3 8h4"/>',
+    clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M9 11h6M9 15h4"/>',
+    cog:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.6H9.4l-.3 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.6h5.2l.3-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/>',
+    menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    alert:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    back:'<path d="M15 18l-6-6 6-6"/>',
+    strain:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.4"/><circle cx="14" cy="9" r="1"/><circle cx="13" cy="14" r="1.6"/>',
+    dna:'<path d="M8 3c0 5 8 7 8 12M16 3c0 5-8 7-8 12M8 21c0-3 8-5 8-9M7 6h10M8.5 9h7M8.5 15h7M7 18h10"/>',
+    pill:'<path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7zM8.5 8.5l7 7"/>',
+    phage:'<path d="M12 3v4M9 7h6l-1 4H10zM10 11l-1.5 3M14 11l1.5 3M12 11v4M12 15l-2 3M12 15l2 3M12 18v3"/>',
+    loc:'<path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    cal:'<rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/>',
+    chart:'<path d="M3 3v18h18"/><path d="M7 14l3-4 3 2 4-6"/>',
+    drop:'<path d="M12 3c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z"/>'
+  }[n]||'';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+}
+/* hydrate the ${ic('..')} placeholders written in the static markup */
+document.body.innerHTML=document.body.innerHTML.replace(/\$\{ic\('(\w+)'\)\}/g,(m,n)=>ic(n));
+
+/* ===== demo data ===== */
+const STRAINS=[
+ {acc:'КИ-0007',genus:'Klebsiella pneumoniae',type:'Клинический',src:'Раневое отделяемое',iso:'12.09.2026',id:'MALDI-TOF',status:'На хранении',res:['ESBL','KPC карбапенемаза'],phage:0,risk:'crit',
+  bio:'Лактоза +, уреаза +, цитрат +, подвижность −', plasmid:'3 плазмиды (~6, 54, 110 кб), Kado–Lü',
+  abx:[['Меропенем','R'],['Амикацин','I'],['Ципрофлоксацин','R'],['Колистин','S'],['Цефтазидим','R']],
+  phages:[['КП-бактериофаг поливал.',0],['Секстафаг',10],['Пиобактериофаг',0]], antag:'Не выражена'},
+ {acc:'КИ-0012',genus:'Escherichia coli',type:'Клинический',src:'Моча',iso:'28.09.2026',id:'VITEK 2',status:'Активен',res:['ESBL (CTX-M)'],phage:1,risk:'warn',
+  bio:'Индол +, лактоза +, H₂S −, подвижность +',plasmid:'2 плазмиды (~2, 90 кб)',
+  abx:[['Цефтриаксон','R'],['Нитрофурантоин','S'],['Ципрофлоксацин','I'],['Фосфомицин','S'],['Меропенем','S']],
+  phages:[['Колифаг',65],['Интести-бактериофаг',40]], antag:'Не выражена'},
+ {acc:'КИ-0023',genus:'Staphylococcus aureus',type:'Клинический',src:'Кровь',iso:'02.08.2026',id:'MALDI-TOF',status:'На хранении',res:['MRSA (mecA)'],phage:1,risk:'warn',
+  bio:'Каталаза +, коагулаза +, маннит +',plasmid:'1 плазмида (~28 кб)',
+  abx:[['Оксациллин','R'],['Ванкомицин','S'],['Линезолид','S'],['Клиндамицин','I'],['Гентамицин','R']],
+  phages:[['Стафилококковый фаг',55],['Секстафаг',30],['Пиобактериофаг',45]], antag:'Не выражена'},
+ {acc:'КИ-0031',genus:'Pseudomonas aeruginosa',type:'Клинический',src:'Мокрота',iso:'15.10.2026',id:'VITEK 2',status:'Активен',res:['MBL VIM'],phage:1,risk:'crit',
+  bio:'Оксидаза +, пигмент пиоцианин +, рост 42 °C +',plasmid:'2 плазмиды (~40, 150 кб)',
+  abx:[['Меропенем','R'],['Цефтазидим','R'],['Амикацин','I'],['Колистин','S'],['Ципрофлоксацин','R']],
+  phages:[['Псевдомонас фаг',70],['Пиобактериофаг',50]], antag:'Не выражена'},
+ {acc:'КИ-0038',genus:'Enterococcus faecalis',type:'Клинический',src:'Моча',iso:'20.10.2026',id:'VITEK 2',status:'Активен',res:[],phage:0,risk:'ok',
+  bio:'Эскулин +, рост 6,5% NaCl +, PYR +',plasmid:'Не выявлены',
+  abx:[['Ампициллин','S'],['Ванкомицин','S'],['Гентамицин выс.','S'],['Линезолид','S']],
+  phages:[['Энтерококковый фаг',35]], antag:'Не выражена'},
+ {acc:'КИ-0044',genus:'Acinetobacter baumannii',type:'Клинический',src:'Раневое отделяемое',iso:'01.11.2026',id:'MALDI-TOF',status:'Активен',res:['OXA-23','XDR'],phage:0,risk:'crit',
+  bio:'Оксидаза −, рост 44 °C +, глюкоза окисл.',plasmid:'1 плазмида (~80 кб)',
+  abx:[['Меропенем','R'],['Колистин','S'],['Тигециклин','I'],['Амикацин','R']],
+  phages:[['Ацинетофаг',0]], antag:'Не выражена'},
+ {acc:'ПБ-0003',genus:'Lactobacillus rhamnosus',type:'Пробиотический',src:'Грудное молоко',iso:'18.09.2026',id:'MALDI-TOF',status:'На хранении',res:[],phage:0,risk:'ok',
+  bio:'Гомоферментатив., каталаза −, рост на МРС +',plasmid:'1 плазмида (~4 кб)',
+  abx:[['Ампициллин','S'],['Эритромицин','S'],['Ванкомицин','R'],['Тетрациклин','S']],
+  phages:[], antag:'Выражена: подавляет E. coli, S. aureus (зона 18–22 мм)'},
+ {acc:'ПБ-0005',genus:'Bifidobacterium longum',type:'Пробиотический',src:'Фекалии ребёнка',iso:'22.09.2026',id:'MALDI-TOF',status:'На хранении',res:[],phage:0,risk:'warn',
+  bio:'Анаэроб, F6PPK +, рост на Бифидо-среде +',plasmid:'Не выявлены',
+  abx:[['Ампициллин','S'],['Эритромицин','S'],['Клиндамицин','S']],
+  phages:[], antag:'Выражена: подавляет Kl. pneumoniae, Candida (зона 15–20 мм)'},
+ {acc:'ATCC 25922',genus:'Escherichia coli',type:'Референтный',src:'ATCC (референс)',iso:'—',id:'Сертификат',status:'Активен',res:[],phage:1,risk:'ok',
+  bio:'Контрольный штамм для АБ-чувствительности (CLSI/EUCAST)',plasmid:'Бесплазмидный',
+  abx:[['Контроль качества дисков','S']],
+  phages:[['Колифаг',60]], antag:'—'},
+ {acc:'ATCC 25923',genus:'Staphylococcus aureus',type:'Референтный',src:'ATCC (референс)',iso:'—',id:'Сертификат',status:'Активен',res:[],phage:1,risk:'ok',
+  bio:'Контрольный штамм грам(+), ЗОН диско-диффузии',plasmid:'—',
+  abx:[['Контроль качества дисков','S']],
+  phages:[['Стафилококковый фаг',50]], antag:'—'},
+ {acc:'ATCC 27853',genus:'Pseudomonas aeruginosa',type:'Референтный',src:'ATCC (референс)',iso:'—',id:'Сертификат',status:'Активен',res:[],phage:0,risk:'ok',
+  bio:'Контрольный штамм грам(−) неферментатор',plasmid:'—',
+  abx:[['Контроль качества дисков','S']],
+  phages:[], antag:'—'}
+];
+
+const STORAGE=[
+ {acc:'КИ-0007',method:'Криоконсервация −80 °C',loc:'Морозильник A · Бокс 2 · B4',cryo:'Глицерин 15%',stored:'15.09.2026',due:'15.12.2026',left:10,rep:4,st:'warn'},
+ {acc:'КИ-0023',method:'Среднесрочн. −20 °C',loc:'Морозильник B · Бокс 1 · C2',cryo:'Глицерин 20%',stored:'05.08.2026',due:'05.02.2027',left:62,rep:3,st:'ok'},
+ {acc:'ПБ-0003',method:'Лиофилизация',loc:'Шкаф Л · Ряд 3 · Амп. 12',cryo:'Обезжир. молоко + сахароза',stored:'20.09.2026',due:'20.09.2028',left:654,rep:20,st:'ok'},
+ {acc:'ПБ-0005',method:'Криоконсервация −80 °C',loc:'Морозильник A · Бокс 5 · A1',cryo:'Глицерин 15% + МРС',stored:'24.09.2026',due:'24.12.2026',left:19,rep:5,st:'warn'},
+ {acc:'КИ-0044',method:'Краткосрочн. +4 °C (косяк)',loc:'Холодильник · Штатив 2',cryo:'—',stored:'02.11.2026',due:'02.12.2026',left:-3,rep:1,st:'crit'},
+ {acc:'ATCC 25922',method:'Лиофилизация',loc:'Шкаф Л · Ряд 1 · Амп. 03',cryo:'Сахароза-желатин',stored:'10.01.2026',due:'10.01.2031',left:1497,rep:15,st:'ok'}
+];
+
+const USAGE=[
+ {date:'03.12.2026',acc:'ATCC 25922',who:'Н. Рахимова',purp:'Контроль качества диско-диффузии',ret:'Активен',al:1},
+ {date:'01.12.2026',acc:'КИ-0023',who:'Д. Ким',purp:'Оценка дезинфектанта (полирезист.)',ret:'Возвращён 02.12',al:2},
+ {date:'28.11.2026',acc:'ПБ-0003',who:'Н. Рахимова',purp:'Антагонизм против УПМ',ret:'Возвращён 29.11',al:1},
+ {date:'25.11.2026',acc:'КИ-0031',who:'З. Нурузова',purp:'Подбор терапевтического фага',ret:'Выдан',al:3},
+ {date:'20.11.2026',acc:'ПБ-0005',who:'Н. Рахимова',purp:'Жизнеспособность после лиофилизации',ret:'Возвращён 20.11',al:1}
+];
+
+/* stability series: log10 CFU over months */
+const STAB={
+ 'КИ-0023':{pts:[8.9,8.8,8.7,8.5,8.1,7.6,7.0],thr:6.0,labels:['0','1','2','3','4','5','6 мес']},
+ 'ПБ-0003':{pts:[9.2,9.1,9.1,9.0,9.0,8.9,8.9],thr:7.0,labels:['0','3','6','9','12','18','24 мес']},
+ 'КИ-0007':{pts:[8.7,8.6,8.6,8.5],thr:6.0,labels:['0','1','2','3 мес']},
+ 'ПБ-0005':{pts:[9.0,8.7,8.4,8.0],thr:7.0,labels:['0','1','2','3 мес']}
+};
+const PROPS={
+ 'КИ-0023':[['Чистота культуры','ok','Чистая'],['Окраска по Граму','ok','Гр(+) кокки'],['Коагулаза','ok','+'],['mecA (MRSA)','ok','Сохранён'],['Жизнеспособность','warn','Снижение 7,0 log']],
+ 'ПБ-0003':[['Чистота культуры','ok','Чистая'],['Окраска по Граму','ok','Гр(+) палочки'],['Рост на МРС','ok','Обильный'],['Антагонизм','ok','18–22 мм'],['Жизнеспособность','ok','9,0 log']],
+ 'КИ-0007':[['Чистота культуры','ok','Чистая'],['ESBL/KPC','ok','Сохранён'],['Жизнеспособность','ok','8,5 log']],
+ 'ПБ-0005':[['Чистота культуры','ok','Чистая'],['Окраска по Граму','ok','Гр(+)'],['Антагонизм','ok','15–20 мм'],['Жизнеспособность','warn','8,0 log']]
+};
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const typeTag=t=>({'Клинический':'cli','Пробиотический':'pro','Референтный':'ref'})[t];
+const typeShort=t=>({'Клинический':'клин.','Пробиотический':'пробио','Референтный':'референс'})[t];
+function statusPill(s){const m={'Активен':'ok','На хранении':'info','Выдан':'warn'};return `<span class="pill ${m[s]}"><span class="dot"></span>${s}</span>`;}
+
+/* ===== dashboard ===== */
+function renderDash(){
+  const tiles=[
+   {k:'Штаммов в коллекции',v:'11',d:'цель этапа — <b>80</b>',ic:'flask',cls:''},
+   {k:'На хранении',v:'6',d:'крио · лиофил. · −20 °C',ic:'snow',cls:'ok'},
+   {k:'Требуют пересева',v:'3',d:'срок ≤ 30 дней',ic:'cal',cls:'warn'},
+   {k:'Выданы сейчас',v:'2',d:'в активных исследованиях',ic:'clip',cls:''}
+  ];
+  $('#tiles').innerHTML=tiles.map(t=>`<div class="card tile ${t.cls}"><span class="stripe"></span>
+    <div class="k">${ic(t.ic)}${t.k}</div><div class="v">${t.v}</div><div class="d">${t.d}</div></div>`).join('');
+
+  const due=[...STORAGE].sort((a,b)=>a.left-b.left).slice(0,5);
+  $('#dueTbl').innerHTML=`<thead><tr><th>Штамм</th><th>Метод</th><th>Срок</th><th>Осталось</th></tr></thead><tbody>`+
+    due.map(s=>`<tr class="clk" data-acc="${s.acc}"><td><span class="mono">${s.acc}</span></td>
+      <td style="color:var(--muted)">${s.method.split(' ')[0]}</td><td class="mono tnum">${s.due}</td>
+      <td>${leftPill(s.left)}</td></tr>`).join('')+`</tbody>`;
+
+  const comp=[['Клинические',6,'cli'],['Пробиотические',2,'pro'],['Референтные',3,'ref']];
+  const tot=11;
+  $('#composition').innerHTML=comp.map(c=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <span class="tag ${c[2]}" style="width:98px;text-align:center">${c[0]}</span>
+      <div style="flex:1;height:9px;background:var(--line-2);border-radius:6px;overflow:hidden">
+        <i style="display:block;height:100%;width:${c[1]/tot*100}%;background:var(--${c[2]=='cli'?'info':c[2]=='pro'?'ok':'faint'});border-radius:6px"></i></div>
+      <b class="tnum" style="width:20px;text-align:right">${c[1]}</b>
+    </div>`).join('')+
+    `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted);line-height:1.6">
+      Параллельно используются <b style="color:var(--ink)">актуальные клинические</b> изоляты и
+      <b style="color:var(--ink)">стандартизированные референтные</b> штаммы (ATCC) — для эпидемиологически
+      актуального и одновременно воспроизводимого тестирования.</div>`;
+
+  $('#miniChart').innerHTML=lineChart(STAB['КИ-0023'],300,140);
+
+  $('#actTbl').innerHTML=`<thead><tr><th>Дата</th><th>Штамм</th><th>Назначение</th><th>Статус</th></tr></thead><tbody>`+
+    USAGE.slice(0,5).map(u=>`<tr><td class="mono tnum" style="color:var(--muted)">${u.date}</td>
+      <td class="mono">${u.acc}</td><td>${u.purp}</td>
+      <td>${u.ret.startsWith('Возвр')?'<span class="pill ok"><span class="dot"></span>возврат</span>':'<span class="pill warn"><span class="dot"></span>выдан</span>'}</td></tr>`).join('')+`</tbody>`;
+}
+function leftPill(n){
+  if(n<0)return `<span class="pill crit"><span class="dot"></span>просрочен ${-n} дн</span>`;
+  if(n<=30)return `<span class="pill warn"><span class="dot"></span>${n} дн</span>`;
+  return `<span class="pill ok"><span class="dot"></span>${n} дн</span>`;
+}
+
+/* ===== registry ===== */
+let curType='all';
+function renderRegistry(){
+  const stv=$('#statusSel').value;
+  const rows=STRAINS.filter(s=>(curType=='all'||s.type==curType)&&(stv=='all'||s.status==stv));
+  $('#regCount').textContent=rows.length+' из '+STRAINS.length+' штаммов';
+  $('#regTbl').innerHTML=`<thead><tr><th>№ / Паспорт</th><th>Вид</th><th>Тип</th><th>Источник</th><th>Идентификация</th><th>Резистентность</th><th>Статус</th></tr></thead><tbody>`+
+    (rows.length?rows.map(s=>`<tr class="clk" data-acc="${s.acc}">
+      <td><span class="mono" style="font-weight:600;color:var(--primary-ink)">${s.acc}</span></td>
+      <td class="sp">${s.genus}</td>
+      <td><span class="tag ${typeTag(s.type)}">${typeShort(s.type)}</span></td>
+      <td style="color:var(--muted)">${s.src}</td>
+      <td style="color:var(--muted)">${s.id}</td>
+      <td>${s.res.length?s.res.map(r=>`<span class="pill crit" style="margin-right:4px"><span class="dot"></span>${r}</span>`).join(''):'<span style="color:var(--faint)">—</span>'}</td>
+      <td>${statusPill(s.status)}</td></tr>`).join(''):`<tr><td colspan="7"><div class="empty">Нет штаммов по выбранным фильтрам</div></td></tr>`)+`</tbody>`;
+}
+
+/* ===== passport ===== */
+function renderPassport(acc){
+  const s=STRAINS.find(x=>x.acc==acc); if(!s)return;
+  const abx=s.abx.map(a=>`<div class="nm">${a[0]}</div><div class="sir ${a[1]}">${a[1]}</div>`).join('');
+  const phg=s.phages.length?s.phages.map(p=>`<div class="row"><span style="width:160px;color:var(--muted)">${p[0]}</span>
+      <div class="bar"><i style="width:${p[1]}%"></i></div>
+      <b class="tnum" style="width:60px;text-align:right">${p[1]?p[1]+'% лизис':'нет'}</b></div>`).join(''):'<div style="color:var(--faint);font-size:12.5px">Фагочувствительность не оценивалась (пробиотик / референс)</div>';
+  $('#ppBody').innerHTML=`
+    <div class="pp-head">
+      <div class="idblock">
+        <span class="acc">${s.acc}</span>
+        <h1><span class="sp">${s.genus}</span></h1>
+        <div class="meta">
+          <span><span class="tag ${typeTag(s.type)}">${typeShort(s.type)}</span></span>
+          <span>${ic('loc')}${s.src}</span>
+          <span>${ic('cal')}Выделен: ${s.iso}</span>
+          <span>${ic('dna')}${s.id}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">${statusPill(s.status)}${s.risk=='crit'?'<span class="pill crit"><span class="dot"></span>высокий риск</span>':''}</div>
+    </div>
+    <div class="pp-grid">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card sec">
+          <h3>${ic('dna')}Идентификация и биохимия</h3>
+          <dl class="kv">
+            <dt>Вид</dt><dd class="sp">${s.genus}</dd>
+            <dt>Метод подтверждения</dt><dd>${s.id}</dd>
+            <dt>Биохимический профиль</dt><dd>${s.bio}</dd>
+            <dt>Антагонист. активность</dt><dd>${s.antag}</dd>
+          </dl>
+        </div>
+        <div class="card sec">
+          <h3>${ic('pill')}Антибиотикограмма (диско-диффузия, S / I / R)</h3>
+          <div class="abx">${abx}</div>
+        </div>
+        <div class="card sec">
+          <h3>${ic('phage')}Фагочувствительность</h3>
+          <div class="phg">${phg}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card sec">
+          <h3>${ic('drop')}Маркеры резистентности</h3>
+          <div class="chips">${s.res.length?s.res.map(r=>`<span class="pill crit"><span class="dot"></span>${r}</span>`).join(''):'<span style="color:var(--faint);font-size:12.5px">Значимых маркеров не выявлено</span>'}</div>
+        </div>
+        <div class="card sec">
+          <h3>${ic('dna')}Плазмидный профиль (Kado–Lü)</h3>
+          <div style="font-size:13px;font-weight:500">${s.plasmid}</div>
+        </div>
+        <div class="card sec">
+          <h3>${ic('snow')}Хранение</h3>
+          ${renderStorageMini(acc)}
+        </div>
+        <div class="card sec">
+          <h3>${ic('info')}Назначение в тестировании</h3>
+          <div style="font-size:12.5px;color:var(--muted);line-height:1.6">${purpose(s)}</div>
+        </div>
+      </div>
+    </div>`;
+}
+function renderStorageMini(acc){
+  const u=STORAGE.find(x=>x.acc==acc);
+  if(!u)return '<div style="color:var(--faint);font-size:12.5px">Не заложен на хранение</div>';
+  return `<dl class="kv"><dt>Метод</dt><dd>${u.method}</dd><dt>Локация</dt><dd class="mono">${u.loc}</dd>
+    <dt>Защитная среда</dt><dd>${u.cryo}</dd><dt>Реплик</dt><dd>${u.rep}</dd>
+    <dt>Срок пересева</dt><dd>${leftPill(u.left)}</dd></dl>`;
+}
+function purpose(s){
+  if(s.type=='Референтный')return 'Контроль качества питательных сред, дисков и методик; обеспечение межлабораторной сопоставимости (CLSI / EUCAST).';
+  if(s.type=='Пробиотический')return 'Оценка антагонистической активности против условно-патогенных микроорганизмов, скрининг пробиотических препаратов.';
+  return 'Актуальный региональный тест-материал: оценка антимикробных средств, дезинфектантов и бактериофагов в сравнении с референтными штаммами.';
+}
+
+/* ===== storage ===== */
+function renderStorage(){
+  const t=[{k:'Единиц на хранении',v:STORAGE.length,d:'активных записей',ic:'snow',cls:''},
+    {k:'Истекает ≤ 30 дней',v:STORAGE.filter(s=>s.left>=0&&s.left<=30).length,d:'требуют пересева',ic:'cal',cls:'warn'},
+    {k:'Просрочено',v:STORAGE.filter(s=>s.left<0).length,d:'немедленный пересев',ic:'alert',cls:'crit'}];
+  $('#storTiles').innerHTML=t.map(x=>`<div class="card tile ${x.cls}"><span class="stripe"></span>
+    <div class="k">${ic(x.ic)}${x.k}</div><div class="v ${x.cls}">${x.v}</div><div class="d">${x.d}</div></div>`).join('');
+  $('#storTbl').innerHTML=`<thead><tr><th>Штамм</th><th>Метод</th><th>Локация</th><th>Защитная среда</th><th>Заложен</th><th>Срок пересева</th><th>Реплик</th></tr></thead><tbody>`+
+    STORAGE.map(s=>`<tr class="clk" data-acc="${s.acc}"><td><span class="mono" style="font-weight:600">${s.acc}</span></td>
+      <td>${s.method}</td><td class="mono" style="color:var(--muted);font-size:12px">${s.loc}</td>
+      <td style="color:var(--muted)">${s.cryo}</td><td class="mono tnum">${s.stored}</td>
+      <td>${leftPill(s.left)}</td><td class="tnum">${s.rep}</td></tr>`).join('')+`</tbody>`;
+}
+
+/* ===== stability ===== */
+function renderStabilitySel(){
+  $('#stabSel').innerHTML=Object.keys(STAB).map(a=>{const s=STRAINS.find(x=>x.acc==a);return `<option value="${a}">${a} · ${s?s.genus:''}</option>`;}).join('');
+  drawStability($('#stabSel').value);
+}
+function drawStability(acc){
+  $('#bigChart').innerHTML=lineChart(STAB[acc],560,240,true);
+  const p=PROPS[acc]||[];
+  $('#propTbl').innerHTML=`<thead><tr><th>Признак</th><th>Состояние</th><th>Значение</th></tr></thead><tbody>`+
+    p.map(r=>`<tr><td>${r[0]}</td><td><span class="pill ${r[1]}"><span class="dot"></span>${r[1]=='ok'?'норма':'внимание'}</span></td><td style="color:var(--muted)">${r[2]}</td></tr>`).join('')+`</tbody>`;
+}
+
+/* ===== usage ===== */
+function renderUsage(){
+  $('#useTbl').innerHTML=`<thead><tr><th>Дата</th><th>Штамм</th><th>Исследователь</th><th>Назначение / исследование</th><th>Аликвот</th><th>Статус</th></tr></thead><tbody>`+
+    USAGE.map(u=>`<tr><td class="mono tnum" style="color:var(--muted)">${u.date}</td><td class="mono" style="font-weight:600">${u.acc}</td>
+      <td>${u.who}</td><td>${u.purp}</td><td class="tnum">${u.al}</td>
+      <td>${u.ret.startsWith('Возвр')?`<span class="pill ok"><span class="dot"></span>${u.ret}</span>`:`<span class="pill warn"><span class="dot"></span>${u.ret}</span>`}</td></tr>`).join('')+`</tbody>`;
+}
+
+/* ===== line chart (log10 CFU) ===== */
+function lineChart(d,W,H,big){
+  const pad={l:34,r:14,t:14,b:26};
+  const pts=d.pts, n=pts.length;
+  const min=Math.min(d.thr,...pts)-0.4, max=Math.max(...pts)+0.4;
+  const X=i=>pad.l+(W-pad.l-pad.r)*(i/(n-1));
+  const Y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-min)/(max-min));
+  let grid='',ylabs='';
+  for(let g=Math.ceil(min);g<=Math.floor(max);g++){
+    grid+=`<line x1="${pad.l}" y1="${Y(g)}" x2="${W-pad.r}" y2="${Y(g)}" stroke="var(--line-2)" stroke-width="1"/>`;
+    ylabs+=`<text x="${pad.l-7}" y="${Y(g)+3.5}" text-anchor="end" font-size="10" fill="var(--faint)" font-family="var(--mono)">${g}</text>`;
+  }
+  const line=pts.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+  const area=`${pad.l},${H-pad.b} `+line+` ${X(n-1)},${H-pad.b}`;
+  const thrY=Y(d.thr);
+  const dots=pts.map((v,i)=>{const last=i==n-1;return `<circle cx="${X(i)}" cy="${Y(v)}" r="${last?4.5:3}" fill="${last?'var(--primary)':'var(--surface)'}" stroke="var(--primary)" stroke-width="2"/>`+(last?`<text x="${X(i)}" y="${Y(v)-10}" text-anchor="end" font-size="11" font-weight="600" fill="var(--primary-ink)" font-family="var(--mono)">${v.toFixed(1)}</text>`:'');}).join('');
+  const xlabs=d.labels.map((l,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="9.5" fill="var(--faint)">${l}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" role="img" aria-label="Жизнеспособность">
+    <defs><linearGradient id="g${W}" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="var(--primary)" stop-opacity=".22"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${ylabs}
+    <polygon points="${area}" fill="url(#g${W})"/>
+    <line x1="${pad.l}" y1="${thrY}" x2="${W-pad.r}" y2="${thrY}" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="${W-pad.r}" y="${thrY-5}" text-anchor="end" font-size="9.5" fill="var(--warn)" font-weight="600">порог ${d.thr.toFixed(1)}</text>
+    <polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}${xlabs}
+  </svg>`;
+}
+
+/* ===== navigation ===== */
+const TITLES={dash:['Обзор','Состояние коллекции на 05.12.2026'],registry:['Реестр штаммов','Паспорта клинических, пробиотических и референтных культур'],
+  passport:['Паспорт штамма','Полная характеристика культуры'],storage:['Хранение и сроки','Криобанк, лиофилизация и контроль пересевов'],
+  stability:['Мониторинг стабильности','Жизнеспособность и сохранность свойств во времени'],usage:['Журнал использования','Прослеживаемость выдачи штаммов']};
+function go(view,acc){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==view));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view==view));
+  const t=TITLES[view]||TITLES.dash; $('#ttl').textContent=t[0]; $('#sub').textContent=t[1];
+  if(view=='dash')renderDash();
+  if(view=='registry')renderRegistry();
+  if(view=='passport')renderPassport(acc);
+  if(view=='storage')renderStorage();
+  if(view=='stability')renderStabilitySel();
+  if(view=='usage')renderUsage();
+  $('#side').classList.remove('open'); $('#scrim').classList.remove('on');
+  $('.main').scrollTop=0;
+}
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('#nav a'); if(nav&&nav.dataset.view!='none'){go(nav.dataset.view);return;}
+  const jump=e.target.closest('[data-jump]'); if(jump){go(jump.dataset.jump);return;}
+  const row=e.target.closest('[data-acc]'); if(row){go('passport',row.dataset.acc);return;}
+});
+$('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $('#typeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));curType=b.dataset.t;renderRegistry();});
+$('#statusSel').addEventListener('change',renderRegistry);
+$('#stabSel').addEventListener('change',e=>drawStability(e.target.value));
+$('#menuBtn').addEventListener('click',()=>{$('#side').classList.add('open');$('#scrim').classList.add('on');});
+$('#scrim').addEventListener('click',()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('on');});
+$('#addBtn').addEventListener('click',()=>go('registry'));
+$('#theme').addEventListener('click',()=>{
+  const d=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  $('#theme').innerHTML=ic(d?'moon':'sun');
+});
+renderDash();
+</script>
+</body>
+</html>
