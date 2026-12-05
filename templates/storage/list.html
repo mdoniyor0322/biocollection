@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<div class="grid tiles" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+  {% for t in tiles %}
+  <div class="card tile {{ t.cls }}"><span class="stripe"></span>
+    <div class="k">{% icon t.icon %}{{ t.k }}</div>
+    <div class="v {{ t.cls }}">{{ t.v }}</div>
+    <div class="d">{{ t.d }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>Единицы хранения</h2><div class="spacer"></div>
+    <span style="font-size:12px;color:var(--faint)">Крио −80 °C · Лиофил. · −20 °C</span></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr>
+      <th>Штамм</th><th>Метод</th><th>Локация</th><th>Защитная среда</th>
+      <th>Заложен</th><th>Срок пересева</th><th>Реплик</th>
+    </tr></thead>
+    <tbody>
+    {% for u in units %}
+      <tr class="clk" onclick="location.href='{{ u.strain.get_absolute_url }}'">
+        <td class="mono" style="font-weight:600">{{ u.strain.accession }}</td>
+        <td>{{ u.get_method_display }}</td>
+        <td class="mono" style="color:var(--muted);font-size:12px">{{ u.location }}</td>
+        <td style="color:var(--muted)">{{ u.cryoprotectant|default:"—" }}</td>
+        <td class="mono tnum">{{ u.stored_date|date:"d.m.Y" }}</td>
+        <td>{% include "core/_left_pill.html" with left=u.days_left %}</td>
+        <td class="tnum">{{ u.replicates }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7"><div class="empty">Нет единиц хранения</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="note">{% icon 'info' %}<span>Срок пересева рассчитывается от даты закладки по видоспецифичным интервалам. Жёлтый — осталось ≤ 30 дней, красный — просрочен.</span></div>
+</div>
+{% endblock %}

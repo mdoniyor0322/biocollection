@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<div class="filters">
+  <div class="seg">
+    <a href="?type=all" class="{% if cur_type == 'all' %}on{% endif %}">Все</a>
+    {% for val, label in type_choices %}
+    <a href="?type={{ val }}" class="{% if cur_type == val %}on{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="spacer" style="flex:1"></div>
+  <span style="color:var(--faint);font-size:12.5px">{{ shown }} из {{ total }} штаммов</span>
+</div>
+<div class="card">
+  {% include "strains/_table.html" %}
+</div>
+{% endblock %}

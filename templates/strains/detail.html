@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<a class="back" href="{% url 'strains:list' %}">{% icon 'back' %}<span>К реестру</span></a>
+
+<div class="pp-head">
+  <div class="idblock">
+    <span class="acc">{{ s.accession }}</span>
+    <h1 class="sp">{{ s.genus_species }}</h1>
+    <div class="meta">
+      <span><span class="tag {{ s.type_tag }}">{{ s.type_short }}</span></span>
+      <span>{% icon 'loc' %}{{ s.biomaterial|default:"—" }}</span>
+      <span>{% icon 'cal' %}Выделен: {% if s.isolation_date %}{{ s.isolation_date|date:"d.m.Y" }}{% else %}—{% endif %}</span>
+      <span>{% icon 'dna' %}{{ s.get_id_method_display }}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <span class="pill {{ s.status|status_cls }}"><span class="dot"></span>{{ s.get_status_display }}</span>
+    {% if s.risk_level == 'high' %}<span class="pill crit"><span class="dot"></span>высокий риск</span>{% endif %}
+  </div>
+</div>
+
+<div class="pp-grid">
+  <div class="col">
+    <div class="card sec">
+      <h3>{% icon 'dna' %}Идентификация и биохимия</h3>
+      <dl class="kv">
+        <dt>Вид</dt><dd class="sp">{{ s.genus_species }}</dd>
+        <dt>Метод подтверждения</dt><dd>{{ s.get_id_method_display }}</dd>
+        <dt>Биохимический профиль</dt><dd>{{ s.biochem|default:"—" }}</dd>
+        <dt>Антагонист. активность</dt><dd>{{ s.antagonism|default:"—" }}</dd>
+      </dl>
+    </div>
+    <div class="card sec">
+      <h3>{% icon 'pill' %}Антибиотикограмма (диско-диффузия, S / I / R)</h3>
+      {% if s.antibiograms.all %}
+      <div class="abx">
+        {% for a in s.antibiograms.all %}
+          <div class="nm">{{ a.antibiotic.name }}</div><div class="sir {{ a.result }}">{{ a.result }}</div>
+        {% endfor %}
+      </div>
+      {% else %}<div style="color:var(--faint);font-size:12.5px">Нет данных антибиотикограммы</div>{% endif %}
+    </div>
+    <div class="card sec">
+      <h3>{% icon 'phage' %}Фагочувствительность</h3>
+      {% if s.phage_tests.all %}
+      <div class="phg">
+        {% for p in s.phage_tests.all %}
+        <div class="row">
+          <span class="nm">{{ p.phage.name }}</span>
+          <div class="bar"><i style="width:{{ p.lysis_percent }}%"></i></div>
+          <b class="val tnum">{% if p.lysis_percent %}{{ p.lysis_percent }}% лизис{% else %}нет{% endif %}</b>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div style="color:var(--faint);font-size:12.5px">Фагочувствительность не оценивалась (пробиотик / референс)</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card sec">
+      <h3>{% icon 'drop' %}Маркеры резистентности</h3>
+      <div class="chips">
+        {% for m in s.resistance_markers.all %}<span class="pill crit"><span class="dot"></span>{{ m.code }}</span>{% empty %}<span style="color:var(--faint);font-size:12.5px">Значимых маркеров не выявлено</span>{% endfor %}
+      </div>
+    </div>
+    <div class="card sec">
+      <h3>{% icon 'dna' %}Плазмидный профиль (Kado–Lü)</h3>
+      <div style="font-size:13px;font-weight:500">{{ s.plasmid_profile|default:"—" }}</div>
+    </div>
+    <div class="card sec">
+      <h3>{% icon 'snow' %}Хранение</h3>
+      {% if unit %}
+      <dl class="kv">
+        <dt>Метод</dt><dd>{{ unit.get_method_display }}</dd>
+        <dt>Локация</dt><dd class="mono">{{ unit.location }}</dd>
+        <dt>Защитная среда</dt><dd>{{ unit.cryoprotectant|default:"—" }}</dd>
+        <dt>Реплик</dt><dd>{{ unit.replicates }}</dd>
+        <dt>Срок пересева</dt><dd>{% include "core/_left_pill.html" with left=unit.days_left %}</dd>
+      </dl>
+      {% else %}<div style="color:var(--faint);font-size:12.5px">Не заложен на хранение</div>{% endif %}
+    </div>
+    <div class="card sec">
+      <h3>{% icon 'info' %}Назначение в тестировании</h3>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.6">{{ s.purpose_note }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

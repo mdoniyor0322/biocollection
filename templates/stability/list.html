@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<div class="filters">
+  <span style="color:var(--muted);font-weight:500">Штамм:</span>
+  <select class="selbox" onchange="location.href='?strain='+this.value">
+    {% for st in strains %}
+    <option value="{{ st.accession }}" {% if current and st.pk == current.pk %}selected{% endif %}>{{ st.accession }} · {{ st.genus_species }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+{% if current %}
+<div class="grid g2" style="grid-template-columns:1.5fr 1fr">
+  <div class="card">
+    <div class="card-h"><h2>Динамика жизнеспособности (log₁₀ КОЕ/мл)</h2></div>
+    <div class="chart">{{ chart_svg }}</div>
+    <div class="legend">
+      <span><i style="background:var(--primary)"></i>Жизнеспособность</span>
+      <span><i style="background:var(--warn)"></i>Порог браковки</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Контроль свойств</h2></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Признак</th><th>Состояние</th><th>Значение</th></tr></thead>
+      <tbody>
+      {% for name, cls, val in props %}
+        <tr>
+          <td>{{ name }}</td>
+          <td><span class="pill {{ cls }}"><span class="dot"></span>{% if cls == 'ok' %}норма{% else %}внимание{% endif %}</span></td>
+          <td style="color:var(--muted)">{{ val }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="note">{% icon 'info' %}<span>После каждого пересева проверяется чистота, окраска по Граму, ключевые биохимические и целевые признаки.</span></div>
+  </div>
+</div>
+{% else %}
+<div class="card"><div class="empty">Нет штаммов с данными контроля стабильности</div></div>
+{% endif %}
+{% endblock %}

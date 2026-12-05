@@ -1,0 +1,67 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="ru"{% if request.COOKIES.theme %} data-theme="{{ request.COOKIES.theme }}"{% endif %}>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ page_title }} · Коллекция тест-штаммов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/1.9.12/htmx.min.js" defer></script>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand">
+    <div class="mark">{% icon 'flask' %}</div>
+    <div><b>БиоКоллекция</b><small>Тест-режим</small></div>
+  </div>
+  <nav class="nav">
+    <a href="{% url 'dashboard' %}" class="{% if active == 'dash' %}active{% endif %}">{% icon 'grid' %}<span>Обзор</span></a>
+    <div class="lbl">Коллекция</div>
+    <a href="{% url 'strains:list' %}" class="{% if active == 'registry' %}active{% endif %}">{% icon 'flask' %}<span>Реестр штаммов</span><span class="count">{{ nav_strain_count }}</span></a>
+    <a href="{% url 'storage' %}" class="{% if active == 'storage' %}active{% endif %}">{% icon 'snow' %}<span>Хранение и сроки</span><span class="count">{{ nav_storage_count }}</span></a>
+    <a href="{% url 'stability' %}" class="{% if active == 'stability' %}active{% endif %}">{% icon 'pulse' %}<span>Мониторинг стабильности</span></a>
+    <a href="{% url 'usage' %}" class="{% if active == 'usage' %}active{% endif %}">{% icon 'clip' %}<span>Журнал использования</span></a>
+    <div class="lbl">Система</div>
+    <a href="/admin/">{% icon 'cog' %}<span>Администрирование</span></a>
+  </nav>
+  <div class="foot">
+    <div class="avatar">НР</div>
+    <div class="who"><b>Н. Рахимова</b><span>Ассистент кафедры</span></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="main">
+  <header class="topbar">
+    <button class="iconbtn menu-btn" id="menuBtn">{% icon 'menu' %}</button>
+    <div>
+      <h1>{{ page_title }}</h1>
+      <div class="sub">{{ page_sub }}</div>
+    </div>
+    <div class="spacer"></div>
+    <label class="search">{% icon 'search' %}<input placeholder="Поиск по штаммам, виду, №…"></label>
+    <button class="iconbtn" id="theme" title="Тема">{% icon 'moon' %}</button>
+    <a class="btn" href="/admin/strains/strain/add/">{% icon 'plus' %}<span>Штамм</span></a>
+  </header>
+  <div class="page">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script>
+(function(){
+  var side=document.getElementById('side'), scrim=document.getElementById('scrim');
+  document.getElementById('menuBtn').onclick=function(){side.classList.add('open');scrim.classList.add('on');};
+  scrim.onclick=function(){side.classList.remove('open');scrim.classList.remove('on');};
+  document.getElementById('theme').onclick=function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    var next=dark?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    document.cookie='theme='+next+';path=/;max-age=31536000';
+  };
+})();
+</script>
+</body>
+</html>

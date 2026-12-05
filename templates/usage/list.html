@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<div class="card">
+  <div class="card-h"><h2>Журнал выдачи и возврата</h2><div class="spacer"></div>
+    <span style="font-size:12px;color:var(--faint)">Прослеживаемость использования штаммов</span></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr>
+      <th>Дата</th><th>Штамм</th><th>Исследователь</th>
+      <th>Назначение / исследование</th><th>Аликвот</th><th>Статус</th>
+    </tr></thead>
+    <tbody>
+    {% for u in records %}
+      <tr class="clk" onclick="location.href='{{ u.strain.get_absolute_url }}'">
+        <td class="mono tnum" style="color:var(--muted)">{{ u.issued_on|date:"d.m.Y" }}</td>
+        <td class="mono" style="font-weight:600">{{ u.strain.accession }}</td>
+        <td>{{ u.researcher }}</td>
+        <td>{{ u.purpose }}</td>
+        <td class="tnum">{{ u.aliquots }}</td>
+        <td>{% if u.is_returned %}<span class="pill ok"><span class="dot"></span>возвращён {{ u.returned_on|date:"d.m" }}</span>{% else %}<span class="pill warn"><span class="dot"></span>выдан</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty">Журнал пуст</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

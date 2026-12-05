@@ -1,0 +1,1 @@
+{% load ui %}{% if left < 0 %}<span class="pill crit"><span class="dot"></span>просрочен {{ left|absval }} дн</span>{% elif left <= 30 %}<span class="pill warn"><span class="dot"></span>{{ left }} дн</span>{% else %}<span class="pill ok"><span class="dot"></span>{{ left }} дн</span>{% endif %}
